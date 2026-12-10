@@ -20,9 +20,11 @@
 | FR-06 | As a student or teacher, I want the ability to leave the queue or mark tickets as served or no-show. | Should | **Yes** | Built (Week 3) |
 | FR-07 | As a student and teacher, I want an estimated countdown timer based on average call duration so that we can plan accordingly. | Won't | **Yes** | Dropped |
 | FR-08 | As a teacher, I want to export session queue history and attendance logs to CSV so that I have records for grading. | Won't  | **Yes** | Dropped |
-| FR-09 ★ | As a teacher, I want to manage service tracks (add, rename, and toggle active/inactive). | Must | **Yes** | This week |
-| FR-10 | As a teacher, I want to permanently delete mistaken or test tickets from the dashboard. | Must | **Yes** | This week |
+| FR-09 ★ | As a teacher, I want to manage service tracks (add, rename, and toggle active/inactive). | Must | **Yes** | Built (Week 4) |
+| FR-10 | As a teacher, I want to permanently delete mistaken or test tickets from the dashboard. | Must | **Yes** | Built (Week 4) |
 | FR-11 | Every ticket label starts with its service code | Should | **Yes** | Built (Week 3) |
+| FR-12 | As a teacher, I want a reports page showing daily totals, the services used today and the services where groups leave or do not show up, so that I can see how my sessions go. | Should | **Yes** | This week |
+| FR-13 | As a developer, I want a documented JSON API for services, tickets and rooms, so that other apps (like the planned mobile app) follow the same queue rules. | Should | **Yes** | This week |
 
 *Note: Requirements marked with ★ denote setting-specific features tailored to academic consultation queues.*
 
