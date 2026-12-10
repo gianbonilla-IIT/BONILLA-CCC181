@@ -24,9 +24,9 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 db.init_app(app)
 migrate = Migrate(app, db)
 
-# from api import api  # noqa: E402  (the API blueprint needs the models and queries above)
+from api import api  # noqa: E402  (the API blueprint needs the models and queries above)
 
-# app.register_blueprint(api)
+app.register_blueprint(api)
 
 MEETING_LINK = "https://meet.google.com/abc-defg-hij"  # Provided by the teacher
 
