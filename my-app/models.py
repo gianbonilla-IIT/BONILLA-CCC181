@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import (
@@ -52,11 +53,13 @@ class Ticket(db.Model):
 
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     room_id: Mapped[int] = mapped_column(ForeignKey("rooms.id", ondelete="RESTRICT"))
+    # service_id: Mapped[int] = mapped_column(ForeignKey("services.id", ondelete="RESTRICT"), index=True)
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id", ondelete="RESTRICT"))
     group_name: Mapped[str] = mapped_column(String(60))
     topic: Mapped[str] = mapped_column(String(150))
     status: Mapped[str] = mapped_column(String(20), default="waiting", server_default="waiting")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    called_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     room: Mapped["Room"] = relationship(back_populates="tickets")
     service: Mapped["Service"] = relationship(back_populates="tickets")
@@ -76,6 +79,10 @@ class Ticket(db.Model):
             unique=True,
             postgresql_where=text("status IN ('waiting', 'called')"),
         ),
+        # Indexes for the queries the app runs most (added in Week 6, see docs/week6/performance.md)
+        # Index("ix_tickets_waiting", "room_id", "created_at", "id",
+        #      postgresql_where=text("status = 'waiting'")),
+        # Index("ix_tickets_created_at", "created_at"),
         # At most one ticket is being called at a time in a room (added by migration 2)
         Index(
             "ux_tickets_one_called_per_room",
