@@ -5,11 +5,14 @@ from datetime import timedelta, timezone
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask_migrate import Migrate
-from sqlalchemy import func, tuple_
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload, selectinload
 
 from models import Room, Service, Ticket, db
+from queries import call_next as call_next_ticket
+from queries import (daily_summary, lost_by_service, queue_position, queue_rows,
+                     services_today)
 
 load_dotenv()
 
@@ -21,6 +24,10 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 db.init_app(app)
 migrate = Migrate(app, db)
 
+# from api import api  # noqa: E402  (the API blueprint needs the models and queries above)
+
+# app.register_blueprint(api)
+
 MEETING_LINK = "https://meet.google.com/abc-defg-hij"  # Provided by the teacher
 
 
@@ -30,8 +37,10 @@ MEETING_LINK = "https://meet.google.com/abc-defg-hij"  # Provided by the teacher
 
 @app.template_global()
 def ticket_label(t):
-    """Label shown to people, e.g. PD08. Built from the service code and ticket id."""
-    return f"{t.service.code}{t.id:02d}"
+    """Label shown to people, e.g. PD08. Built from the service code and ticket id.
+    Works for a Ticket object and for a row from the dashboard query."""
+    code = t.service_code if hasattr(t, "service_code") else t.service.code
+    return f"{code}{t.id:02d}"
 
 
 def all_services(active_only=True):
@@ -64,17 +73,6 @@ def _waiting_in_room(room_id):
             .order_by(Ticket.created_at, Ticket.id))
 
 
-def people_ahead(t):
-    """Count tickets still waiting in the same room that joined before t.
-    Counted in the database, never stored. The id breaks ties between equal times."""
-    stmt = (db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.room_id == t.room_id,
-                   Ticket.status == "waiting",
-                   tuple_(Ticket.created_at, Ticket.id) < tuple_(t.created_at, t.id)))
-    return db.session.scalar(stmt)
-
-
 def called_ticket(room_id):
     """The ticket being called right now in a room, or None."""
     return db.session.scalar(
@@ -86,12 +84,14 @@ def called_ticket(room_id):
 
 def queue_context(t):
     """Everything My place shows, from the point of view of ticket t."""
+    position, in_line = queue_position(t.id)  # window function, see queries.py
     upcoming = db.session.scalars(_waiting_in_room(t.room_id).limit(4)).all()
     waiting_count = db.session.scalar(
         db.select(func.count()).select_from(Ticket)
         .where(Ticket.room_id == t.room_id, Ticket.status == "waiting"))
     return {
-        "ahead": people_ahead(t),
+        "position": position,
+        "in_line": in_line,
         "upcoming": upcoming,
         "waiting_count": waiting_count,
         "current": called_ticket(t.room_id),
@@ -195,7 +195,7 @@ def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
     ctx = queue_context(t)
     return render_template("ticket.html", ticket=t, service_name=t.service.name,
-                           ahead_count=ctx["ahead"], upcoming=ctx["upcoming"],
+                           position=ctx["position"], in_line=ctx["in_line"], upcoming=ctx["upcoming"],
                            waiting_count=ctx["waiting_count"], current=ctx["current"],
                            meeting_link=t.room.meeting_link)
 
@@ -206,7 +206,8 @@ def ticket_status(ticket_id):
     ctx = queue_context(t)
     return {
         "status": t.status,
-        "ahead": ctx["ahead"],
+        "position": ctx["position"],
+        "in_line": ctx["in_line"],
         "waiting": ctx["waiting_count"],
         "upcoming": [{"label": ticket_label(x), "mine": x.id == t.id}
                      for x in ctx["upcoming"]],
@@ -221,17 +222,17 @@ def staff_dashboard():
     rows = []
     called = None
     if room is not None:
-        stmt = (db.select(Ticket)
-                .options(joinedload(Ticket.service))
-                .where(Ticket.room_id == room.id)
-                .order_by(Ticket.created_at, Ticket.id))
-        if service_id:
-            stmt = stmt.where(Ticket.service_id == service_id)
-        rows = db.session.scalars(stmt).all()
+        rows = queue_rows(room.id, service_id)  # one JOIN query, see queries.py
         called = called_ticket(room.id)
     return render_template("staff.html", rows=rows, services=all_services(active_only=False),
                            selected=service_id, called=called, has_called=called is not None,
                            meeting_link=room.meeting_link if room else MEETING_LINK)
+
+
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template("reports.html", days=daily_summary(), services=services_today(),
+                           lost=lost_by_service())
 
 
 # ---------------------------------------------------------------------------
@@ -285,6 +286,8 @@ def staff_action(ticket_id, action):
             return _back_to_dashboard()
 
     t.status = new_status
+    if action == "call":
+        t.called_at = func.now()
     try:
         db.session.commit()
     except IntegrityError:
@@ -305,20 +308,16 @@ def call_next():
         flash("Serve or mark the current ticket first.", "warning")
         return redirect(url_for("staff_dashboard"))
 
-    nxt = db.session.scalar(_waiting_in_room(room.id).limit(1))
-    if nxt is None:
-        flash("No one is waiting.", "info")
-        return redirect(url_for("staff_dashboard"))
-
-    nxt.status = "called"
-    label = ticket_label(nxt)
     try:
-        db.session.commit()
+        nxt = call_next_ticket(room.id)  # row lock: two staff never get the same ticket
     except IntegrityError:
-        db.session.rollback()  # someone else called a ticket a moment earlier
+        db.session.rollback()  # the database allows only one called ticket per room
         flash("Serve or mark the current ticket first.", "warning")
         return redirect(url_for("staff_dashboard"))
-    flash(f"Now calling {label}: {nxt.group_name}.", "success")
+    if nxt is None:
+        flash("No one is waiting.", "info")
+    else:
+        flash(f"Now calling {ticket_label(nxt)}: {nxt.group_name}.", "success")
     return redirect(url_for("staff_dashboard"))
 
 

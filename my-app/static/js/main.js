@@ -64,12 +64,13 @@ if (liveRegion) {
     badge.className = `badge status-badge status-${data.status}`;
     badge.textContent = data.status.replace("-", " ");
 
-    // Position sentence: data.ahead is the number of people ahead of you
-    const n = data.ahead;
+    // Position sentence: data.position out of data.in_line (from the window function)
     let sentence = "";
     if (data.status === "called") sentence = "It's your turn!";
-    else if (data.status === "waiting") {
-      sentence = n === 0 ? "You're next!" : `${n} ${n === 1 ? "person" : "people"} ahead of you`;
+    else if (data.status === "waiting" && data.position) {
+      sentence = data.position === 1
+        ? "You're next!"
+        : `You are number ${data.position} of ${data.in_line} in line`;
     }
     document.getElementById("position-text").textContent = sentence;
 
@@ -122,7 +123,7 @@ if (liveRegion) {
     }
   }
 
-  timer = setInterval(refreshStatus, 1500);
+  timer = setInterval(refreshStatus, 5000);
   // Refresh right away when the student comes back to the tab.
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refreshStatus();
@@ -160,7 +161,7 @@ if (document.getElementById("queue-body")) {
     }
   }
 
-  setInterval(refreshStaff, 1500);
+  setInterval(refreshStaff, 5000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refreshStaff();
   });
