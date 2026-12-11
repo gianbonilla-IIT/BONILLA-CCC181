@@ -118,15 +118,15 @@ I tested the reports with a small dataset I could count by hand. Start from an e
 
 | What | Expected (counted by hand) | Actual |
 | --- | --- | --- |
-| Daily summary, today: joined | 5 | TODO |
-| Daily summary, today: served | 2 | TODO |
-| Daily summary, today: no-show | 1 | TODO |
-| Daily summary, today: left | 1 | TODO |
-| Daily summary, today: served % | 40.0% (2 of 5) | TODO |
-| Today by service: Project Defense | 3 tickets | TODO |
-| Today by service: Lab Consultation | 2 tickets | TODO |
-| Today by service: Grade & Requirement Inquiry | 0 tickets, listed anyway (`LEFT JOIN`) | TODO |
-| Where we lose groups | only Lab Consultation: 2 tickets, 1 no-show, 1 left, 100.0%. Project Defense is **not** listed (`HAVING`) | TODO |
-| Echo's position (before anyone is called) | number 3 of 5 in line | TODO |
+| Daily summary, today: joined | 5 | 5 |
+| Daily summary, today: served | 2 | 2 |
+| Daily summary, today: no-show | 1 | 1 |
+| Daily summary, today: left | 1 | 1 |
+| Daily summary, today: served % | 40.0% (2 of 5) | 40.0% |
+| Today by service: Project Defense | 3 tickets | 3 |
+| Today by service: Lab Consultation | 2 tickets | 2 |
+| Today by service: Grade & Requirement Inquiry | 0 tickets, listed anyway (`LEFT JOIN`) | - |
+| Where we lose groups | only Lab Consultation: 2 tickets, 1 no-show, 1 left, 100.0%. Project Defense is **not** listed (`HAVING`) | only Lab Consultation: 2 tickets, 1 no-show, 1 left, 100.0%. |
+| Charlie's position on My place, before anyone is called | number 3 of 5 in line | number 3 of 5 in line |
+| Echo's position on My place, before anyone is called | number 5 of 5 in line | number 5 of 5 in line |
 
-*Replace each TODO with what the page shows. They must match the expected column.*
