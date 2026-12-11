@@ -38,5 +38,3 @@ Three layers. The form attributes help honest users, Flask and the API validate 
 
 **Process: show the issue, branch and pull request.**
 Issue `Week 6: queries, reports and REST API`, branch `feature/week6-api`, and the pull request into `main` that closes it, with the Reports screenshot and the Collection Runner results.
-
-*Rehearsed with a timer: TODO (date and time it took).*

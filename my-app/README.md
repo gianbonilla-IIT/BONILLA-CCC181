@@ -15,11 +15,9 @@ ClassQ is a lightweight real-time queue management system tailored for academic 
 my-app/
 ├── .env.example
 ├── .gitignore
-├── api.py
 ├── app.py
 ├── compose.yaml
 ├── docs/
-│   ├── api.md
 │   ├── requirements.md
 │   ├── week1/
 │   │   ├── proposal.md
@@ -54,7 +52,7 @@ my-app/
 │   │       ├── staff-phone.png
 │   │       ├── ticket-laptop.png
 │   │       └── ticket-phone.png
-│   ├── week4/
+│   └── week4/
 │       ├── persistence.md
 │       ├── report.md
 │       ├── schema-review.md
@@ -74,15 +72,6 @@ my-app/
 │       │   ├── 11c-5_crud-hard-delete.png
 │       │   └── erd.png
 │       └── validation.md
-│   └── week6/
-│       ├── classq.postman_collection.json
-│       ├── concurrency.md
-│       ├── demo-plan.md
-│       ├── performance.md
-│       ├── plan.md
-│       ├── queries.md
-│       ├── report.md
-│       └── screenshots/
 ├── migrations/
 │   ├── alembic.ini
 │   ├── env.py
@@ -90,12 +79,9 @@ my-app/
 │   ├── script.py.mako
 │   └── versions/
 │       ├── 196d07260edc_initial_tables.py
-│       ├── b4ff024814a6_one_called_ticket_per_room.py
-│       ├── ad7398bc782d_add_ticket_called_at.py
-│       └── d4c4da780af2_add_ticket_indexes.py
+│       └── b4ff024814a6_one_called_ticket_per_room.py
 ├── models.py
 ├── my-app/
-├── queries.py
 ├── README.md
 ├── requirements.txt
 ├── static/
@@ -109,10 +95,10 @@ my-app/
     ├── base.html
     ├── index.html
     ├── join.html
-    ├── reports.html
     ├── services.html
     ├── staff.html
     └── ticket.html
+
 
 ```
 
@@ -211,5 +197,5 @@ flask --app app run --debug
 
 Open http://127.0.0.1:5000. With `--debug`, the server reloads every time you save a file. Never use debug mode in production.
 
-The staff pages (`/staff`) and the API are open to anyone until login is added in Week 11.
+The staff pages (`/staff`) and the API are open to anyone for now.
 
