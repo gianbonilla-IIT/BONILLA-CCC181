@@ -10,7 +10,7 @@
 | **Student ID** | 2024-0408 |
 | **Section** | CS3A |
 | **Date** | 2026-12-10 |
-| **Pull request** | TODO (link to my merged pull request) |
+| **Pull request** | [\[GitHub Pull Request Link Here\]](https://github.com/gianbonilla-IIT/BONILLA-CCC181/pull/7) |
 
 ---
 
