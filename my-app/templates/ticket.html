@@ -45,8 +45,8 @@
               {% if ticket.status == "called" %}
               It's your turn!
               {% elif ticket.status == "waiting" %}
-              {% if ahead_count == 0 %}You're next!
-              {% else %}{{ ahead_count }} {{ "person" if ahead_count == 1 else "people" }} ahead of you
+              {% if position == 1 %}You're next!
+              {% elif position %}You are number {{ position }} of {{ in_line }} in line
               {% endif %}
               {% endif %}
             </p>

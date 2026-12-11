@@ -38,6 +38,10 @@
         <noscript><button type="submit" class="btn btn-sm btn-outline-secondary mt-1">Filter</button></noscript>
       </form>
 
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('staff_reports') }}">
+        <i class="bi bi-bar-chart" aria-hidden="true"></i> Reports
+      </a>
+
       <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('services_list') }}">
         <i class="bi bi-gear" aria-hidden="true"></i> Services
       </a>
@@ -91,7 +95,7 @@
                 <th scope="row" class="text-nowrap">{{ ticket_label(t) }}</th>
                 <td>{{ t.group_name }}</td>
                 <td class="topic">{{ t.topic }}</td>
-                <td class="text-center">{{ status_badge(t.status) }}</td>
+                <td class="text-center">{{ status_badge(t.status) }}{% if t.waiting_long and t.status == "waiting" %}<br><span class="badge text-bg-warning mt-1">Waiting long</span>{% endif %}</td>
                 <td class="text-center">
                     <div class="d-inline-flex gap-1">
                         {% if t.status == "waiting" and not has_called %}{{ act(t, "call", "Call", "telephone", "btn-outline-call act-btns") }}                      {% endif %}

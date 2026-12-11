@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Reports · ClassQ{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4 queue-card">
+  <div class="card-body p-3 p-md-4 table-container">
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <div class="me-auto">
+        <h1 class="h4 mb-0">Reports</h1>
+        <small class="text-body-secondary">Answers from the queue data</small>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('staff_dashboard') }}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to queue
+      </a>
+    </div>
+
+    <h2 class="h5">Last 7 days</h2>
+    <div class="table-responsive mb-4">
+      <table class="table align-middle mb-0 queue-table">
+        <caption class="caption-top">Tickets per day (Philippine time), newest first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col" class="text-center">Joined</th>
+            <th scope="col" class="text-center">Served</th>
+            <th scope="col" class="text-center">No-show</th>
+            <th scope="col" class="text-center">Left</th>
+            <th scope="col" class="text-center">Served %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in days %}
+            <tr>
+              <th scope="row" class="text-nowrap">{{ d.day.strftime("%b %d, %Y") }}</th>
+              <td class="text-center">{{ d.joined }}</td>
+              <td class="text-center">{{ d.served }}</td>
+              <td class="text-center">{{ d.no_show }}</td>
+              <td class="text-center">{{ d.left_queue }}</td>
+              <td class="text-center">{{ d.served_pct }}%</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-body-secondary py-4">No tickets yet. Numbers appear here once groups join the queue.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="h5">Today by service</h2>
+    <div class="table-responsive mb-4">
+      <table class="table align-middle mb-0 queue-table">
+        <caption class="caption-top">Every service is listed, including ones with no tickets today</caption>
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col" class="text-center">Tickets</th>
+            <th scope="col" class="text-center">Average wait</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in services %}
+            <tr>
+              <th scope="row">{{ s.name }}</th>
+              <td class="text-center">{{ s.tickets }}</td>
+              <td class="text-center">
+                {% if s.avg_wait %}{{ (s.avg_wait.total_seconds() // 60)|int }} min{% else %}&ndash;{% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="text-center text-body-secondary py-4">No services yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="h5">Where do we lose groups?</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 queue-table">
+        <caption class="caption-top">Services with at least one no-show or left ticket in the last 7 days, worst first</caption>
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col" class="text-center">Tickets</th>
+            <th scope="col" class="text-center">No-show</th>
+            <th scope="col" class="text-center">Left</th>
+            <th scope="col" class="text-center">Lost %</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in lost %}
+            <tr>
+              <th scope="row">{{ s.name }}</th>
+              <td class="text-center">{{ s.tickets }}</td>
+              <td class="text-center">{{ s.no_show }}</td>
+              <td class="text-center">{{ s.left_queue }}</td>
+              <td class="text-center">{{ s.lost_pct }}%</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center text-body-secondary py-4">No no-shows or left tickets in the last 7 days.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
