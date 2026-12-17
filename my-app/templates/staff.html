@@ -95,7 +95,7 @@
                 <th scope="row" class="text-nowrap">{{ ticket_label(t) }}</th>
                 <td>{{ t.group_name }}</td>
                 <td class="topic">{{ t.topic }}</td>
-                <td class="text-center">{{ status_badge(t.status) }}{% if t.waiting_long and t.status == "waiting" %}<br><span class="badge text-bg-warning mt-1">Waiting long</span>{% endif %}</td>
+                <td class="text-center">{{ status_badge(t.status) }}{% if t.waiting_long and t.status == "waiting" %}<br><span class="badge waiting-long mt-1">...</span>{% endif %}</td>
                 <td class="text-center">
                     <div class="d-inline-flex gap-1">
                         {% if t.status == "waiting" and not has_called %}{{ act(t, "call", "Call", "telephone", "btn-outline-call act-btns") }}                      {% endif %}
