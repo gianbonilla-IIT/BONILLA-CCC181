@@ -158,3 +158,36 @@ WHERE t.created_at >= now() - INTERVAL '7 days'
 GROUP BY s.name
 HAVING COUNT(*) FILTER (WHERE t.status IN ('no-show', 'left')) > 0
 ORDER BY lost_pct DESC, s.name;
+
+
+-- Check the waiting queue for a specific room
+SELECT id, room_id, group_name, status, created_at
+FROM tickets
+WHERE room_id = 1
+  AND status = 'waiting'
+ORDER BY created_at, id;
+
+
+-- Bumping a ticket to the top of its room
+BEGIN;
+
+WITH target AS (
+    SELECT id, room_id
+    FROM tickets
+    WHERE id = 42
+      AND status = 'waiting'
+),
+earliest AS (
+    SELECT COALESCE(MIN(t.created_at), now()) AS min_ts
+    FROM tickets t
+    JOIN target tg ON t.room_id = tg.room_id
+    WHERE t.status = 'waiting'
+      AND t.id <> tg.id
+)
+UPDATE tickets t
+SET created_at = (SELECT min_ts FROM earliest) - INTERVAL '1 millisecond'
+FROM target tg
+WHERE t.id = tg.id
+RETURNING t.id, t.room_id, t.group_name, t.status, t.created_at;
+
+COMMIT;
