@@ -22,7 +22,7 @@ Leave Flask running in its own terminal. The API needs it, but the browser is no
 **2. Load the demo data** (10 tickets over 3 days, with different statuses). It deletes every ticket, so use it on the development database only. In a second PowerShell window:
 
 ```
-Get-Content docs/week6/demo-data.sql | docker compose exec -T db psql -U classq
+Get-Content docs/.demo/demo-data.sql | docker compose exec -T db psql -U classq
 ```
 
 (or open psql and paste the contents of `demo-data.sql`). Check it:
