@@ -27,6 +27,10 @@ Get-Content docs/.demo/demo-data.sql | docker compose exec -T db psql -U classq
 
 (or open psql and paste the contents of `demo-data.sql`). Check it:
 
+```
+docker compose exec db psql -U classq
+```
+
 ```sql
 SELECT status, count(*) FROM tickets GROUP BY status ORDER BY status;
 ```
